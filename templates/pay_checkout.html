@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Pay - Checkout</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <h2>Pay ₹{{ amount_rupees }}</h2>
+  <p>Order ID: {{ order_id }}</p>
+
+  <button id="rzp-button">Pay Now</button>
+
+  <form id="payment-form" method="POST" action="{{ url_for('payment_verify') }}" style="display:none">
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+    <input type="hidden" name="txn_id" value="{{ txn_id }}">
+  </form>
+
+  <script>
+    var options = {
+      "key": "{{ razorpay_key_id }}", // Enter the Key ID generated from the Dashboard
+      "amount": "{{ amount }}", // in paise
+      "currency": "INR",
+      "name": "School Fee",
+      "description": "Fee Payment",
+      "order_id": "{{ order_id }}", // Pass the order ID generated in server
+      "handler": function (response){
+          // response has: razorpay_payment_id, razorpay_order_id, razorpay_signature
+          document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+          document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+          document.getElementById('razorpay_signature').value = response.razorpay_signature;
+          // submit to server for verification and record
+          document.getElementById('payment-form').submit();
+      },
+      "prefill": {
+          "name": "{{ student.name }}",
+          "contact": "{{ student.parent_phone }}"
+      },
+      "theme": {
+          "color": "#3399cc"
+      }
+    };
+    var rzp1 = new Razorpay(options);
+    document.getElementById('rzp-button').onclick = function(e){
+      rzp1.open();
+      e.preventDefault();
+    }
+  </script>
+</body>
+</html>

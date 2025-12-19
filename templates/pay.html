@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Pay Fee</title></head>
+<body>
+<h2>Enter Amount (INR)</h2>
+<form method="POST" action="{{ url_for('pay') }}">
+    <input type="number" step="0.01" name="amount" required placeholder="Amount in INR">
+    <button type="submit">Proceed to Pay</button>
+</form>
+<a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</body>
+</html>
